@@ -1,6 +1,6 @@
 name: Contribution graph
 
-# Redraws the contribution board - assets/contrib-*.svg, see
+# Redraws the contribution calendar - assets/contrib-*.svg, see
 # assets/build_contrib.py - from the GitHub API, restamps the README's asset
 # URLs so the new files are new cache keys, and commits both. Runs daily.
 
@@ -34,11 +34,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      # For font metrics. The subsets themselves are committed, so nothing is
-      # downloaded from Google Fonts here.
-      - run: pip install "fonttools==4.*" brotli
-
-      - name: Draw the board
+      - name: Render the contribution calendar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_LOGIN: ${{ github.repository_owner }}
@@ -52,7 +48,7 @@ jobs:
           git config user.email github-actions@github.com
           git add assets/contrib-*.svg README.md
           # Nothing changed on a quiet day, and that must not fail the run.
-          if git commit -m "chore: redraw contribution graph"; then
+          if git commit -m "chore: refresh contribution calendar"; then
             git pull --rebase origin main
             git push
           fi

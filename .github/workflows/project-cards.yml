@@ -1,8 +1,6 @@
-name: Project cards
+name: Project index
 
-# Regenerates assets/cards/ from the GitHub API so the language and star counts
-# on each card stay current, restamps the README's asset URLs so a changed card
-# is a new cache key, then commits the result.
+# Refreshes repository metadata in the README project list from the GitHub API.
 # Uses only the Python standard library - nothing to install.
 
 on:
@@ -35,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Render cards
+      - name: Refresh project metadata
         env:
           # Raises the API rate limit and keeps the request authenticated.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,9 +45,9 @@ jobs:
         run: |
           git config user.name  github-actions
           git config user.email github-actions@github.com
-          git add -A assets/cards README.md
+          git add README.md
           # Star counts rarely move, and an unchanged day must not fail the run.
-          if git commit -m "chore: refresh project cards"; then
+          if git commit -m "chore: refresh project metadata"; then
             git pull --rebase origin main
             git push
           fi
