@@ -1,3 +1,8 @@
+from io import BytesIO
+from pathlib import Path
+
+from PIL import ImageFont
+from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
@@ -25,3 +30,24 @@ class HeroType:
 
         group = f'<g fill="{fill}" transform="translate(0 {baseline}) scale({scale:.5f} {-scale:.5f})">'
         return '\n'.join((f'  {group}', *paths, '  </g>'))
+
+
+FONT_PATH = Path(__file__).resolve().parent.parent / "v2" / "BricolageGrotesque.woff2"
+
+
+class Typography:
+    def __init__(self):
+        self.faces = {}
+        for name, axes in (
+            ('display', {'wght': 750, 'opsz': 96, 'wdth': 100}),
+            ('normal', {'wght': 550, 'opsz': 15, 'wdth': 100}),
+            ('accent', {'wght': 680, 'opsz': 15, 'wdth': 100}),
+        ):
+            font = instantiateVariableFont(TTFont(FONT_PATH), axes)
+            font.flavor = None
+            data = BytesIO()
+            font.save(data)
+            self.faces[name] = data.getvalue()
+
+    def font(self, name, size):
+        return ImageFont.truetype(BytesIO(self.faces[name]), max(1, round(size)))

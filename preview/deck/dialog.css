@@ -1,0 +1,24 @@
+.preview-bar button:focus-visible,summary:focus-visible,.markdown-body a:focus-visible,dialog :focus-visible{outline:3px solid #5675f3;outline-offset:3px}
+#deck-film{background:#f5f2e9;color:#1a2237;border:1px solid #9a9d91;border-radius:12px;box-sizing:border-box;padding:0;width:min(850px,96vw);max-width:96vw;max-height:95dvh;overflow:auto;box-shadow:0 28px 90px #12162052;font:500 15px/1.3 system-ui,sans-serif}
+#deck-film::backdrop{background:#0c1226aa}
+.deck-head,.deck-orbit{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}
+.deck-head{border-bottom:1px solid #d7d6ca}
+.deck-head h2{margin:0;line-height:1.1;font-size:clamp(16px,2.4vw,23px);letter-spacing:-.035em}
+.deck-actions,.deck-orbit [role=group]{display:flex;align-items:center;gap:5px}
+#deck-film button{appearance:none;border:1px solid #cac9bd;background:#faf9f3;color:#1a2237;border-radius:6px;cursor:pointer;white-space:nowrap;font:inherit;font-size:13px;min-height:36px;padding:5px 10px}
+#deck-film button:hover{background:#ebeada}
+#deck-film [data-close]{background:#202d69;border-color:#202d69;color:white}
+.deck-stage{position:relative;aspect-ratio:740/482;background:radial-gradient(ellipse at 60% 35%,#f5f2e9,#e7e4d7);margin:0 auto;max-height:68dvh;width:100%;max-width:calc(68dvh * 740/482)}
+.deck-stage picture,.deck-stage img,.deck-stage canvas{width:100%;height:100%;display:block;object-fit:contain}
+.deck-stage.interactive picture{display:none}
+.deck-stage canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+.deck-stage canvas[data-dragging]{cursor:grabbing}
+.deck-stage canvas:focus-visible{outline-offset:-4px}
+.deck-orbit{border-top:1px solid #d7d6ca;color:#3c4351;font-size:13px}
+.deck-orbit[hidden]{display:none}
+#deck-film [data-orbit]:not([data-orbit=reset]){font-size:17px;width:38px;padding:4px}
+@media(max-width:480px){.deck-head,.deck-orbit{gap:6px;padding:8px}.deck-orbit{flex-wrap:wrap}.deck-head h2{max-width:48%}#deck-film button{padding:4px 8px}.deck-orbit [role=group]{gap:3px}#deck-film [data-orbit]:not([data-orbit=reset]){width:31px}}
+
+.deck-tricks{display:flex;align-items:center;gap:12px}
+.deck-tricks select{color:#18274e;background:#faf9f3;border:1px solid #c2c3b6;border-radius:5px;font:600 13px/1.2 system-ui,sans-serif;padding:6px;max-width:100%;min-height:36px;cursor:pointer}
+@media(max-width:555px){.deck-orbit{flex-wrap:wrap}.deck-tricks{justify-content:space-between;flex:auto}.deck-tricks span{font-size:12px}}

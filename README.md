@@ -1,12 +1,23 @@
+<details open>
+<summary>Show or hide animated cover</summary>
+
 <h1><picture>
-  <source media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile-still.webp?v=d3ae7641" />
-  <source media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid-still.webp?v=614d2bcd" />
-  <img src="assets/v5/wide-still.webp?v=ad925357" width="846" alt="Nikhil Kolli. Computer Engineering at Purdue. A fan of playing cards with a blue topographic ace." />
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 519.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile-still.webp?v=d3ae7641" />
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 709.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid-still.webp?v=614d2bcd" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/v5/wide-still.webp?v=ad925357" />
+  <source type="image/avif" media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.avif?v=1a09ff1d" />
+  <source media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.webp?v=4d1ace49" />
+  <source type="image/avif" media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.avif?v=0fb69cc0" />
+  <source media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.webp?v=025aa5fe" />
+  <source type="image/avif" srcset="assets/v5/wide.avif?v=c88b6157" />
+  <img src="assets/v5/wide.webp?v=73eb71da" width="846" alt="Nikhil Kolli. Computer Engineering at Purdue. A deck with a blue topographic ace springs from one packet to the other, turns the ace in midair, and opens into a fan in a continuous loop." />
 </picture></h1>
+
+</details>
 
 I build quantum–classical models, autonomy stacks, reinforcement learning agents, and web apps.
 
-**[Portfolio ↗](https://nikhilkolli.com)** &nbsp; · &nbsp; **[LinkedIn ↗](https://linkedin.com/in/nikhilxkolli)**
+**[Portfolio ↗](https://nikhilkolli.com)** &nbsp; · &nbsp; **[LinkedIn ↗](https://linkedin.com/in/nikhilxkolli)** &nbsp; · &nbsp; **[Deck&nbsp;close-up](assets/v5/performance.md)**
 
 <!-- projects:start -->
 
