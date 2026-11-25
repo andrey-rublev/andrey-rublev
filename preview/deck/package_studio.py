@@ -45,7 +45,7 @@ def package(destination):
     with TemporaryDirectory() as scratch:
         fallback=Path(scratch)/'film.webp'
         cmd=['ffmpeg','-v','error','-nostdin','-y','-i',str(MEDIA/'film.avif'),'-map','0:v:1','-vf',
-             'fps=20,scale=480:-2:flags=lanczos','-c:v','libwebp_anim','-q:v','69','-compression_level','4','-loop','0','-an',str(fallback)]
+             'fps=20,scale=480:-2:flags=lanczos','-c:v','libwebp','-q:v','69','-compression_level','4','-loop','0','-an',str(fallback)]
         subprocess.run(cmd,check=True)
         with Image.open(fallback) as check:
             if check.n_frames<2 or check.info.get('loop')!=0:raise RuntimeError('Expected a repeating fallback')

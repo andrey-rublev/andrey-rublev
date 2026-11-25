@@ -18,7 +18,7 @@ from engraving import engraved_back
 from lettering import Typography
 from render_cards import Textures, UV_HEIGHT, UV_WIDTH, render
 
-from packet_cut import CUT_PERIOD, OPENING, PERIOD, playback_time, SPRING_START, SPRING_TIME, smooth, beat, deck, optics
+from packet_cut import CUT_PERIOD, FAN_START, FAN_PEAK, FAN_END, OPENING, PERIOD, playback_time, SPRING_START, SPRING_TIME, smooth, beat, deck, optics
 FPS = 30
 FORMATS = {
     # canvas, stage origin, projected card height, horizontal image crop
@@ -102,8 +102,8 @@ def project_stage(layout, t, density=1., top=None):
     basis, cut, ribbon, turn, fold, cut_time = optics(t)
     zoom = (1.22 if layout in ("wide","film") else 1.12) - .29*cut - .20*ribbon - .10*turn
     lead = {"wide":11, "mid":8, "mobile":1, "film":2}[layout]
-    wheel = beat(cut_time / CUT_PERIOD,.655,.862,.995)
-    zoom -= .27*wheel
+    wheel = beat(cut_time / CUT_PERIOD,FAN_START,FAN_PEAK,FAN_END)
+    zoom -= .15*wheel
     zoom = zoom*(1-fold) + (.713 if layout in ("wide","film") else .698)*fold
     follow_x = .25*card_height*ribbon*(1-fold) - .135*card_height*fold
     follow_y = card_height*.14*beat(cut_time / CUT_PERIOD,.58,.70,.80)*(1-fold) + .038*card_height*fold - .27*card_height*wheel
@@ -179,8 +179,9 @@ def main():
         durations=[b-a for a,b in zip(milliseconds,milliseconds[1:])]
         end = args.output/f"{layout}.webp"
         temp = end.with_suffix(".tmp")
+        # Inter-frame WebP deltas leave rectangular trails in the soft moving shadow.
         frames[0].save(temp,format="WEBP",save_all=True,append_images=frames[1:],loop=0,
-                       duration=durations,quality=71,method=5,kmin=9,kmax=16)
+                       duration=durations,quality=71,method=5,kmin=0,kmax=1)
         temp.replace(end)
         shot(-OPENING).save(args.output/f"{layout}-still.webp",quality=91,method=6)
         write_avif(frames,args.fps,end.with_suffix(".avif"))

@@ -5,12 +5,12 @@
   <source media="(prefers-reduced-motion: reduce) and (max-width: 519.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile-still.webp?v=c862891a" />
   <source media="(prefers-reduced-motion: reduce) and (max-width: 709.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid-still.webp?v=95bc5181" />
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/v5/wide-still.webp?v=03cb1dcb" />
-  <source type="image/avif" media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.avif?v=b2df8756" />
-  <source media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.webp?v=ed297f4c" />
-  <source type="image/avif" media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.avif?v=ab86710e" />
-  <source media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.webp?v=ee28cd42" />
-  <source type="image/avif" srcset="assets/v5/wide.avif?v=8c81e68a" />
-  <img src="assets/v5/wide.webp?v=c3b3bb93" width="846" alt="Nikhil Kolli. Computer Engineering at Purdue. A deck springs face-up between two packets. The blue topographic ace lands last and pivots over the opening fan." />
+  <source type="image/avif" media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.avif?v=ff1da5aa" />
+  <source media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.webp?v=18fc38c7" />
+  <source type="image/avif" media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.avif?v=ee6c39fb" />
+  <source media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.webp?v=23c48574" />
+  <source type="image/avif" srcset="assets/v5/wide.avif?v=dae2849c" />
+  <img src="assets/v5/wide.webp?v=e44fac70" width="846" alt="Nikhil Kolli. Computer Engineering at Purdue. The deck bows and releases a face-up spring. The blue topographic ace flips in the air, lands face-up, and pivots over the opening fan." />
 </picture></h1>
 
 </details>

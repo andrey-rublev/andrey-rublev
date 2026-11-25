@@ -6,6 +6,9 @@ import numpy as np
 from build_loop import FORMATS, FPS, project_stage
 from card_geometry import CARD_WIDTH, STOCK
 from packet_cut import PERIOD, PAPER_GAP, PITCH, PIVOT_START, PIVOT_END, SPRING_START, SPRING_TIME, deck, expand
+from packet_cut import CUT_PERIOD, FAN_START, FAN_PEAK, FAN_END, FAN_PIN, FAN_STEP
+from packet_cut import ACE_BACK_TIME, ACE_LEAVE, GRIP_BOW, LOAD_TIME, UNLOAD_TIME
+from pack_order import FACES
 
 CORNERS=np.array(list(product((-1.,1.),repeat=3)))
 
@@ -43,9 +46,38 @@ def visible_vertices(t):
     return corners,top
 
 
-def check_spring_facing(packets, eye):
+def curved_packet_clearance(packets):
+    """Measure the vertical gap between shared-heading bowed sheets over their overlap."""
+    basis = packets[0].rotation
+    centers = np.array([p.center @ basis for p in packets])
+    lengths = np.array([1-.42*abs(p.bend) for p in packets])
+    minimum = PAPER_GAP
+    for j, upper in enumerate(packets):
+        for i, lower in enumerate(packets[:j]):
+            if abs(centers[j,0]-centers[i,0]) > CARD_WIDTH:
+                continue
+            lo = max(centers[i,1]-lengths[i]/2, centers[j,1]-lengths[j]/2)
+            hi = min(centers[i,1]+lengths[i]/2, centers[j,1]+lengths[j]/2)
+            if lo > hi:
+                continue
+            # Difference of the two parabolic surfaces. Its minimum lies at
+            # an endpoint or where the two slopes agree.
+            a, b = lower.bend / lengths[i]**2, upper.bend / lengths[j]**2
+            ys = [lo, hi]
+            if abs(b-a)>1e-12:
+                ys.append(np.clip((b*centers[j,1]-a*centers[i,1])/(b-a),lo,hi))
+            ys = np.asarray(ys)
+            gap = centers[j,2]-centers[i,2] - (upper.thickness+lower.thickness)/2
+            gap += 4*b*(ys-centers[j,1])**2 - 4*a*(ys-centers[i,1])**2 - .33*(upper.bend-lower.bend)
+            minimum = min(minimum,float(gap.min()))
+    return minimum
+
+
+def check_spring_facing(packets, eye, seconds):
     basis = packets[0].rotation
     for card in packets:
+        if seconds > ACE_LEAVE and card.count == 1 and card.face == FACES[-1]:
+            continue
         if not np.allclose(card.rotation, basis, atol=1e-10, rtol=0):
             raise ValueError('A card changed its heading during the spring')
         # The dot product of the curved face normal and the ray to the eye
@@ -68,13 +100,14 @@ def verify():
         if sum(p.count for p in packets)!=52:
             raise ValueError(f'Stock count changed at {t}')
         centers,axes,half,corners=boxes(packets)
-        clearance=separation(centers,axes,half)
+        releasing = SPRING_START <= t < SPRING_START + UNLOAD_TIME
+        clearance=curved_packet_clearance(packets) if releasing else separation(centers,axes,half)
         if clearance<.00012:
             raise ValueError(f'Packet intersection at {t:.5f}, clearance {clearance:.7f}')
         minimum=min(minimum,clearance,PAPER_GAP)
         max_air=max(max_air,sum(abs(c.bend)>1e-8 for c in packets))
         if SPRING_START <= t <= SPRING_START + SPRING_TIME:
-            check_spring_facing(packets, project_stage('film',t,top=top).eye)
+            check_spring_facing(packets, project_stage('film',t,top=top).eye, t-SPRING_START)
         for key,((w,h),_,_,left) in FORMATS.items():
             xy,_=project_stage(key,t,top=top).project(corners.reshape(-1,3))
             header=94 if key=='mobile' else 0
@@ -83,13 +116,26 @@ def verify():
     if min(minimum_trim.values())<3 or max_air<8:
         raise ValueError(f'Framing or spring flight lost: {minimum_trim}, {max_air}')
     eps=.00005
-    for join in (0., SPRING_START, SPRING_START + SPRING_TIME,
-                 SPRING_TIME + PIVOT_START, SPRING_TIME + PIVOT_END):
+    for join in (0., SPRING_START - LOAD_TIME, SPRING_START, SPRING_START + UNLOAD_TIME, SPRING_START + SPRING_TIME,
+                 SPRING_TIME + PIVOT_START, SPRING_TIME + PIVOT_END,
+                 SPRING_TIME + CUT_PERIOD*FAN_START, SPRING_TIME + CUT_PERIOD*FAN_END):
         left=visible_vertices(join-eps)[0]
         now=visible_vertices(join)[0]
         right=visible_vertices(join+eps)[0]
         np.testing.assert_allclose((right-now)/eps,(now-left)/eps,atol=.005)
     np.testing.assert_allclose(visible_vertices(0)[0],visible_vertices(PERIOD)[0],atol=1e-10)
+    squeezed = deck(SPRING_START)[0]
+    assert len(squeezed)==1 and squeezed[0].count==52 and abs(squeezed[0].bend + GRIP_BOW)<1e-8
+    releasing = deck(SPRING_START+.12)[0]
+    assert len(releasing)>1 and releasing[-1].count>40 and abs(releasing[-1].bend)>.20
+    caught, ace = deck(ACE_BACK_TIME)[0]
+    assert caught.count==51 and ace.face==FACES[-1] and ace.rotation[2,2]<-.999
+    leaves = expand(deck(SPRING_TIME + CUT_PERIOD*FAN_PEAK)[0])[-10:]
+    pins = np.array([leaf.center + leaf.rotation @ FAN_PIN for leaf in leaves])
+    np.testing.assert_allclose(pins[:, :2] - pins[0, :2], 0, atol=1e-9)
+    for first, second in zip(leaves, leaves[1:]):
+        relative = first.rotation.T @ second.rotation
+        np.testing.assert_allclose(np.degrees(np.arctan2(relative[1,0], relative[0,0])), FAN_STEP, atol=1e-9)
     frames=np.arange(round(FPS*PERIOD))/FPS
     poses=[visible_vertices(t) for t in frames]
     for key in FORMATS:
