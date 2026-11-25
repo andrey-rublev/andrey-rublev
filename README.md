@@ -2,15 +2,15 @@
 <summary>Show or hide animated cover</summary>
 
 <h1><picture>
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 519.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile-still.webp?v=d3ae7641" />
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 709.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid-still.webp?v=614d2bcd" />
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/v5/wide-still.webp?v=ad925357" />
-  <source type="image/avif" media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.avif?v=1a09ff1d" />
-  <source media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.webp?v=4d1ace49" />
-  <source type="image/avif" media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.avif?v=0fb69cc0" />
-  <source media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.webp?v=025aa5fe" />
-  <source type="image/avif" srcset="assets/v5/wide.avif?v=c88b6157" />
-  <img src="assets/v5/wide.webp?v=73eb71da" width="846" alt="Nikhil Kolli. Computer Engineering at Purdue. A deck with a blue topographic ace springs from one packet to the other, turns the ace in midair, and opens into a fan in a continuous loop." />
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 519.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile-still.webp?v=c862891a" />
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 709.98px), (prefers-reduced-motion: reduce) and (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid-still.webp?v=95bc5181" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/v5/wide-still.webp?v=03cb1dcb" />
+  <source type="image/avif" media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.avif?v=b2df8756" />
+  <source media="(max-width: 519.98px), (min-width: 768px) and (max-width: 801.98px)" srcset="assets/v5/mobile.webp?v=ed297f4c" />
+  <source type="image/avif" media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.avif?v=ab86710e" />
+  <source media="(max-width: 709.98px), (min-width: 768px) and (max-width: 1059.98px)" srcset="assets/v5/mid.webp?v=ee28cd42" />
+  <source type="image/avif" srcset="assets/v5/wide.avif?v=8c81e68a" />
+  <img src="assets/v5/wide.webp?v=c3b3bb93" width="846" alt="Nikhil Kolli. Computer Engineering at Purdue. A deck springs face-up between two packets. The blue topographic ace lands last and pivots over the opening fan." />
 </picture></h1>
 
 </details>

@@ -6,7 +6,6 @@ The legacy render module provides perspective texturing and a true depth buffer.
 """
 import argparse
 from dataclasses import dataclass
-import math
 import subprocess
 from pathlib import Path
 
@@ -21,7 +20,6 @@ from render_cards import Textures, UV_HEIGHT, UV_WIDTH, render
 
 from packet_cut import CUT_PERIOD, OPENING, PERIOD, playback_time, SPRING_START, SPRING_TIME, smooth, beat, deck, optics
 FPS = 30
-TAU = 2 * math.pi
 FORMATS = {
     # canvas, stage origin, projected card height, horizontal image crop
     "wide": ((846, 328), (592, 170), 151, 312),
@@ -41,32 +39,6 @@ def print_faces():
     mask = textures.faces["ace-spades"].getchannel("A")
     original_ace.putalpha(mask)
     textures.faces["first-ace"] = original_ace
-    y, x = np.mgrid[:UV_HEIGHT, :UV_WIDTH]
-    grain = np.random.default_rng(24).normal(0, 3.5, (UV_HEIGHT, UV_WIDTH))
-    for name in ("blue-foil", "dot-field"):
-        glow = np.exp(-1.7*((x/420-.18)**2+(y/600-.15)**2))
-        pixels = np.array([11,25,95]) + glow[:, :, None] * [16,36,92] + grain[:, :, None]
-        field = Image.fromarray(np.uint8(pixels.clip(0,255))).convert("RGBA")
-        draw = ImageDraw.Draw(field)
-        if name == "blue-foil":
-            for i in range(31):
-                r = 13 + i * 8
-                cy = 280 + 32 * math.sin(i * .12)
-                points = [(210 + (r * (.85 + .11*math.sin(3*a+i*.04))) * math.cos(a),
-                           cy + (r * (1.18 + .12*math.cos(2*a))) * math.sin(a))
-                          for a in np.linspace(0, TAU, 140)]
-                draw.line(points, fill=(69,95,183), width=2)
-        else:
-            for xx in range(10,420,12):
-                for yy in range(14,600,12):
-                    ridge = 330 - xx*.43 + 58*math.sin(xx/81)
-                    r = 2.8*math.exp(-((yy-ridge)/103)**2)
-                    if r > .65:
-                        draw.ellipse((xx-r,yy-r,xx+r,yy+r),fill=(223,228,233))
-            draw.ellipse((264,178,281,195), fill=(200,230,63))
-        draw.rounded_rectangle((3,3,416,596), radius=23, outline=(92,115,190), width=2)
-        field.putalpha(mask)
-        textures.faces[name] = field
     textures.faces["back"] = engraved_back(size, mask)
     build_faces(textures, Typography(), mask)
     return textures

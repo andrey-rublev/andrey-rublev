@@ -17,6 +17,8 @@ SPRING_START = 6.8
 SPRING_TIME = 3.8
 LOAD_TIME = .50
 CATCH_TIME = .27
+PIVOT_START = 7.10
+PIVOT_END = 8.59
 PERIOD = CUT_PERIOD + SPRING_TIME
 PAPER_GAP = .00024
 PITCH = STOCK + PAPER_GAP
@@ -99,6 +101,16 @@ def crown(t, loose):
             yaw += 46*math.sin(math.pi*flip)**2
         basis = rotation((pitch*loose,roll*loose,yaw*loose))
         pivot = basis @ np.array((.045,.40,0.))
+        # After the catch, the ace swings around its near edge as the rest
+        # of the packet opens. Its face stays visible during the handoff.
+        swing_x = swing_y = pivot_lift = 0.
+        if index == 4 and PIVOT_START < t < PIVOT_END:
+            turn = smooth((t - PIVOT_START) / (PIVOT_END - PIVOT_START))
+            twist = rotation((0., 0., -360. * turn))
+            pin = np.array((-.28, .14, 0.))
+            swing_x, swing_y, _ = basis @ (pin - twist @ pin)
+            basis = basis @ twist
+            pivot_lift = .065 * math.sin(math.pi * turn)**2
         x = (.045-pivot[0]+.10*(u-.5))*(1-ribbon)
         y = (.40-pivot[1])*(1-ribbon)
         x += .93*ribbon*(u-.42) + .052*math.sin(2*a+u)*(1-cut)
@@ -127,8 +139,10 @@ def crown(t, loose):
         if index==4:
             z += .21*loose*math.sin(math.pi*flip)**2
             x += .17*math.sin(math.pi*flip)**2
+            z += pivot_lift
         ceiling = z + extent
-        cards.append(Body(np.array((x*loose,y*loose,z)), basis, face, count))
+        center = np.array((x*loose + swing_x, y*loose + swing_y, z))
+        cards.append(Body(center, basis, face, count))
     return cards
 
 
@@ -186,6 +200,9 @@ def spring(seconds):
     cadence=(3.20-flight)/51
     elapsed=seconds/SPRING_TIME
     sweep=math.sin(math.pi*elapsed)**2
+    # The two grips turn together. Each card keeps the same face and corner
+    # leading through the transfer; the paper bends as it clears the grip.
+    basis = rotation((0., 0., -17. + 28. * smooth(elapsed)))
     previous=1.
     ceiling=None
     cards=[]
@@ -200,17 +217,13 @@ def spring(seconds):
         u=raw*raw*(3-2*raw)
         arch=math.sin(math.pi*raw)**2 if 0<raw<1 else 0.
         ripple=math.sin(2*math.pi*u)
-        bend=-.161*arch*(1-.46*u)
-        pitch=(12.5*ripple+3.3*math.sin(index*.61))*arch
-        roll=(-8.+3.5*math.cos(index*.48))*arch - (360*smooth(raw) if is_ace else 0)
-        yaw=-17+28*u - 29*ripple + (13+4*math.sin(index*.42))*arch
-        basis=rotation((pitch,roll,yaw))
+        bend=-.105*arch*(1-.38*u)
         extent=depth_extent(basis,1,arch,bend)
         if ceiling is None:
             ceiling=-.21 + LIFT*(1-u)
         else:
             ceiling+=LIFT*(previous-u)
-        z=ceiling+PAPER_GAP+.013*arch+extent
+        z=ceiling+PAPER_GAP+.090*arch+extent
         if is_ace:
             z+=.27*arch
         ceiling=z+extent

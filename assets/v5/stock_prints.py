@@ -1,4 +1,4 @@
-"""Rank the complete deck for the spring, using the two blue inks and ivory stock."""
+"""Print the number cards on the same ivory stock as the illustrated courts."""
 import math
 from pathlib import Path
 import numpy as np
@@ -37,25 +37,36 @@ def pip(suit, color, size):
     return base.resize((size,size),Image.Resampling.LANCZOS)
 
 
-def build_faces(textures, typography,mask):
-    textures.faces['king-hearts']=Image.open(Path(__file__).resolve().parent/'plates/king-hearts.png').convert('RGBA')
+def build_faces(textures, typography, mask):
+    textures.faces['king-hearts'] = Image.open(Path(__file__).parent / 'plates/king-hearts.png').convert('RGBA')
     textures.faces['king-hearts'].putalpha(mask)
-    w,h=mask.size
-    noise=np.random.default_rng(52).normal(0,1.7,(h,w,1))
-    stock=Image.fromarray(np.uint8(np.clip(np.array((240,232,213))+noise,0,255))).convert('RGBA')
-    for i,(rank,suit,name) in enumerate(CARDS):
-        if name in textures.faces:continue
-        ivory=i%6 in (2,4) and rank in PIPS and i not in (15,47,49)
-        color=('#a43839' if suit in ('hearts','diamonds') else '#233358') if ivory else '#c9d1e4'
-        field=stock.copy() if ivory else textures.faces['dot-field' if i%3==0 or i in (15,49) else 'blue-foil'].copy()
-        if ivory:
-            mark=pip(suit,color,114 if rank=='A' else 50)
-            for px,py in PIPS[rank]:
-                glyph=mark.transpose(Image.Transpose.ROTATE_180) if py>0 else mark
-                field.alpha_composite(glyph,(round(w/2+83*px-mark.width/2),round(h/2+159*py-mark.height/2)))
-        index=Image.new('RGBA',(68,109));d=ImageDraw.Draw(index)
-        d.text((32,44),rank,anchor='ms',font=typography.font('accent',38),fill=color)
-        index.alpha_composite(pip(suit,color,24),(20,50))
-        field.alpha_composite(index,(5,12))
-        field.alpha_composite(index.transpose(Image.Transpose.ROTATE_180),(w-73,h-121))
-        field.putalpha(mask);textures.faces[name]=field
+    w, h = mask.size
+    y, x = np.mgrid[0:h, 0:w]
+    light = (1 - .36*x/w - .64*y/h)[..., None]
+    grain = np.random.default_rng(52).normal(0, 1.35, (h,w,1))
+    paper = np.array((235,219,192)) + light * np.array((16,20,24)) + grain
+    stock = Image.fromarray(paper.clip(0,255).astype('uint8')).convert('RGBA')
+    for rank, suit, name in CARDS:
+        if name in textures.faces:
+            continue
+        ink = '#9e362f' if suit in ('hearts','diamonds') else '#17203b'
+        field = stock.copy()
+        pen = ImageDraw.Draw(field)
+        # Small gold corner rules echo the illustrated courts without competing
+        # with the rank or the pips when several cards overlap in the spring.
+        for xy in [((81,37),(81,28),(151,28)), ((w-81,h-37),(w-81,h-28),(w-151,h-28))]:
+            pen.line(xy, fill='#c8aa77', width=2)
+        mark = pip(suit, ink, 139 if rank == 'A' else 54)
+        for px, py in PIPS[rank]:
+            glyph = mark.transpose(Image.Transpose.ROTATE_180) if py > 0 else mark
+            cx, cy = w/2 + 80*px, h/2 + 183*py
+            field.alpha_composite(glyph,(round(cx-mark.width/2),round(cy-mark.height/2)))
+            pen.ellipse((cx-3,cy-3,cx+3,cy+3), fill='#d1af76')
+        index = Image.new('RGBA',(82,136))
+        index_pen = ImageDraw.Draw(index)
+        index_pen.text((40,74),rank,anchor='ms',font=typography.font('display',68 if rank=='10' else 78),fill=ink)
+        index.alpha_composite(pip(suit,ink,39),(20,83))
+        field.alpha_composite(index,(3,10))
+        field.alpha_composite(index.transpose(Image.Transpose.ROTATE_180),(w-85,h-146))
+        field.putalpha(mask)
+        textures.faces[name] = field

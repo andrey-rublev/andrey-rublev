@@ -5,7 +5,7 @@ import numpy as np
 
 from build_loop import FORMATS, FPS, project_stage
 from card_geometry import CARD_WIDTH, STOCK
-from packet_cut import PERIOD, PAPER_GAP, PITCH, SPRING_START, SPRING_TIME, deck, expand
+from packet_cut import PERIOD, PAPER_GAP, PITCH, PIVOT_START, PIVOT_END, SPRING_START, SPRING_TIME, deck, expand
 
 CORNERS=np.array(list(product((-1.,1.),repeat=3)))
 
@@ -43,6 +43,22 @@ def visible_vertices(t):
     return corners,top
 
 
+def check_spring_facing(packets, eye):
+    basis = packets[0].rotation
+    for card in packets:
+        if not np.allclose(card.rotation, basis, atol=1e-10, rtol=0):
+            raise ValueError('A card changed its heading during the spring')
+        # The dot product of the curved face normal and the ray to the eye
+        # is quadratic along its length. Check both tips and its extremum.
+        _, eye_y, eye_z = (eye - card.center) @ basis
+        length = 1 - .42 * abs(card.bend)
+        for v in (-.5, .5, np.clip(eye_y/length, -.5, .5)):
+            facing = length * (eye_z - card.thickness/2 + card.bend*(.33 + 4*v*v))
+            facing -= 8 * card.bend * eye_y * v
+            if facing <= 0:
+                raise ValueError(f'The camera sees the back of {card.face} during the spring')
+
+
 def verify():
     minimum=1.; max_air=0; samples=6800
     minimum_trim={k:np.inf for k in FORMATS}
@@ -57,6 +73,8 @@ def verify():
             raise ValueError(f'Packet intersection at {t:.5f}, clearance {clearance:.7f}')
         minimum=min(minimum,clearance,PAPER_GAP)
         max_air=max(max_air,sum(abs(c.bend)>1e-8 for c in packets))
+        if SPRING_START <= t <= SPRING_START + SPRING_TIME:
+            check_spring_facing(packets, project_stage('film',t,top=top).eye)
         for key,((w,h),_,_,left) in FORMATS.items():
             xy,_=project_stage(key,t,top=top).project(corners.reshape(-1,3))
             header=94 if key=='mobile' else 0
@@ -65,7 +83,8 @@ def verify():
     if min(minimum_trim.values())<3 or max_air<8:
         raise ValueError(f'Framing or spring flight lost: {minimum_trim}, {max_air}')
     eps=.00005
-    for join in (0.,SPRING_START,SPRING_START+SPRING_TIME):
+    for join in (0., SPRING_START, SPRING_START + SPRING_TIME,
+                 SPRING_TIME + PIVOT_START, SPRING_TIME + PIVOT_END):
         left=visible_vertices(join-eps)[0]
         now=visible_vertices(join)[0]
         right=visible_vertices(join+eps)[0]

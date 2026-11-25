@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/'assets/v5'))
 from build_loop import FORMATS, PERIOD, print_faces, project_stage
-from packet_cut import OPENING, deck, expand, playback_time
+from packet_cut import OPENING, PIVOT_START, PIVOT_END, SPRING_TIME, deck, expand, playback_time
 from card_geometry import CARD_WIDTH, STOCK
 
 FPS=60
@@ -73,7 +73,9 @@ def bake():
           'cards':[{'face':c.face,'count':c.count} for c in first],'cardWidth':CARD_WIDTH,'stock':STOCK,
           'filmSize':FORMATS['film'][0],'distance':camera.distance}
     meta['cues']=[{'name':name,'time':round((t-OPENING)%PERIOD,3)} for name,t in (
-        ('Card spring',8.26),('Ace catch',10.01),('Pressure fan',15.77),('Four-packet cut',4.00))]
+        ('Card spring',8.26),('Ace catch',10.01),
+        ('Ace pivot',SPRING_TIME + (PIVOT_START + PIVOT_END) / 2),
+        ('Pressure fan',15.77),('Four-packet cut',4.00))]
     (HERE/'scene.json').write_text(json.dumps(meta,separators=(',',':')),encoding='utf8',newline='\n')
     print(f'{frames} exact scene poses, {data.nbytes} bytes')
 
