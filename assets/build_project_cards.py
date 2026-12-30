@@ -148,9 +148,9 @@ PROJECTS = [
     {"name": "GeoGuessr AI", "repo": "andrey-rublev/geoguessr-AI", "site": None,
      "blurb": "Self-trained geolocation model that plays OpenGuessr from screen pixels alone, then finds the spot on the map and drops the pin.",
      "stack": ["PyTorch", "CLIP"]},
-    {"name": "SAP-AI", "repo": "andrey-rublev/SAP-AI", "site": None,
-     "blurb": "Reinforcement learning agent that plays Super Auto Pets.",
-     "stack": ["Python", "RL"]},
+    {"name": "Catan AI", "repo": "andrey-rublev/catan-ai", "site": None,
+     "blurb": "Learned to play Catan from its own games. Won 76% of 2,000 four-player games against published bots, where 25% is even.",
+     "stack": ["PyTorch", "PPO", "React"]},
     {"name": "Cadence", "repo": "andrey-rublev/cadence", "site": None,
      "blurb": "A second factor made from how you type and click. Learns your sign-in rhythm per site and only asks for a check when unsure.",
      "stack": ["scikit-learn", "FastAPI"]},
@@ -199,13 +199,12 @@ EMBLEMS = {
         '<path d="M21 14L43 26M43 14L21 26M10 31L32 43L54 31M21 26V48M43 26V48" opacity=".55"/>'
         + "".join(f'<circle cx="{x}" cy="{y}" r="1.8" fill="{{c}}" stroke="none"/>'
                   for x, y in ((32, 8), (54, 20), (32, 32), (10, 20), (10, 42), (32, 54), (54, 42)))),
-    "SAP-AI": (
-        '<path d="M32 33c-7.5 0-14.5 7.5-14.5 13.5 0 4 3 6.5 7 6.5 3.2 0 4.8-1.6 7.5-1.6s4.3 1.6 7.5 1.6'
-        'c4 0 7-2.5 7-6.5 0-6-7-13.5-14.5-13.5z"/>'
-        '<ellipse cx="15" cy="30" rx="4.6" ry="6.2" transform="rotate(-22 15 30)"/>'
-        '<ellipse cx="25" cy="16" rx="5" ry="6.6" transform="rotate(-8 25 16)"/>'
-        '<ellipse cx="39" cy="16" rx="5" ry="6.6" transform="rotate(8 39 16)"/>'
-        '<ellipse cx="49" cy="30" rx="4.6" ry="6.2" transform="rotate(22 49 30)"/>'),
+    # Three tiles of the island, and a settlement on the corner they share.
+    "Catan AI": (
+        '<path d="M32 3L45 10.5V25.5L32 33L19 25.5V10.5Z"/>'
+        '<path d="M19 25.5L32 33V48L19 55.5L6 48V33Z"/><path d="M45 25.5L58 33V48L45 55.5L32 48V33Z"/>'
+        '<circle cx="32" cy="15" r="3.5"/><circle cx="17" cy="43" r="3.5"/><circle cx="47" cy="43" r="3.5"/>'
+        '<path d="M24.5 41V31L32 24.5L39.5 31V41Z" fill="{bg}"/>'),
     # A keycap, and the rhythm of the keys typed after it.
     "Cadence": (
         '<rect x="5" y="28" width="24" height="24" rx="4"/>'
