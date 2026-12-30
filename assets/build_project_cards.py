@@ -149,7 +149,7 @@ PROJECTS = [
      "blurb": "Self-trained geolocation model that plays OpenGuessr from screen pixels alone, then finds the spot on the map and drops the pin.",
      "stack": ["PyTorch", "CLIP"]},
     {"name": "Catan AI", "repo": "andrey-rublev/catan-ai", "site": None,
-     "blurb": "Learned to play Catan from its own games. Won 76% of 2,000 four-player games against published bots, where 25% is even.",
+     "blurb": "Catan bot that plans whole turns and haggles over trades. Won 76% of 2,000 games against published bots, where 25% is even.",
      "stack": ["PyTorch", "PPO", "React"]},
     {"name": "Cadence", "repo": "andrey-rublev/cadence", "site": None,
      "blurb": "A second factor made from how you type and click. Learns your sign-in rhythm per site and only asks for a check when unsure.",
